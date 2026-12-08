@@ -31,8 +31,10 @@ Si hay conflicto, gana el nivel superior.
 cp .env.example .env          # ajustar credenciales
 docker compose up -d --wait
 bash scripts/aplicar_fragmentacion.sh
+bash scripts/aplicar_replicacion_equipo3.sh   # fragmentación vertical + replicación lógica
 bash scripts/fdw_servidores.sh
 bash scripts/fdw_importar.sh
+bash scripts/crear_vista_nacional.sh           # vista ventas_nacionales (Nodo 1)
 bash scripts/test_conectividad.sh
 bash scripts/verificar_fragmentacion.sh
 ```

@@ -8,7 +8,7 @@
 - **Fecha de recepción:** sin confirmar
 - **Comparado contra:** `init/02_tablas_base.sql`, `fragmentacion/nodoX.sql`,
   `scripts/fdw_importar.sh`, `docs/instrucciones-proyecto.md`
-- **Estado:** EN ANÁLISIS
+- **Estado:** ADAPTADO (integrado y verificado)
 
 ## Vista Nacional.sql
 
@@ -62,12 +62,14 @@ Requiere adaptación y corrección.
 Documento binario; no se puede comparar ni versionar por diff. Extraer las
 conclusiones a mano si aportan algo al informe final.
 
-## Recomendación
+## Adaptación aplicada
 
-Tomar el concepto (vista nacional + JOIN remoto + coordinador 2PC) y reescribirlo
-contra:
-
-- nombres de nodos `nodo1`…`nodo6` y `PG_DB`;
-- esquemas `remoto_nX` del FDW;
-- columnas reales (`stock_actual`, PK de `inventario`);
-- manejo correcto del rollback de ambas transacciones preparadas.
+- `scripts/crear_vista_nacional.sh`: crea `ventas_nacionales` en `nodo1` como
+  `UNION ALL` del fragmento local + `remoto_n2..n6.ventas` (columnas reales,
+  sin hosts/credenciales hardcodeados). Verificada: 50.000 filas totales.
+- `scripts/consulta_distribuida.sql`: JOIN distribuido real por FDW
+  (`remoto_n2.ventas` + `remoto_n2.detalle_venta`), ejecutado desde `nodo1`.
+- `scripts/2pc/coordinador_2pc.py`: usa `.env`/puertos 5441-5446, `stock_actual`,
+  PK `(id_almacen,id_producto)`, `PREPARE/COMMIT/ROLLBACK PREPARED` con rollback
+  de ambas tx preparadas, `autocommit` para 2PC y sin ejecución al importar.
+  Probado con transferencia de ida y vuelta (stock restaurado).
