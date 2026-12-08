@@ -131,24 +131,31 @@ docker compose exec -T nodo1 psql -U "$PG_USER" -d "$PG_DB"
 
 ```text
 .
+├── AGENTS.md                   # guía para agentes de IA
+├── README.md
 ├── docker-compose.yml          # 6 nodos PostgreSQL, red y volúmenes
 ├── .env.example                # plantilla de credenciales (copiar a .env)
 ├── init/
 │   ├── 01_extensiones.sql      # postgres_fdw en los 6 nodos
 │   └── 02_tablas_base.sql      # esquema base común
 ├── fragmentacion/
-│   ├── nodo1.sql … nodo6.sql   # CHECK por departamento y secuencias
+│   └── nodo1.sql … nodo6.sql   # CHECK por departamento y secuencias
 ├── scripts/
 │   ├── aplicar_fragmentacion.sh
 │   ├── fdw_servidores.sh
 │   ├── fdw_importar.sh
 │   ├── test_conectividad.sh
-│   └── verificar_fragmentacion.sh
+│   ├── verificar_fragmentacion.sh
+│   ├── datos/                  # carga de datos (Equipo 5)
+│   └── 2pc/                    # coordinador 2PC (Equipo 4)
 ├── docs/
+│   ├── README.md               # índice de documentación
 │   ├── instrucciones-proyecto.md
 │   ├── distribucion-trabajo-equipos.txt
-│   └── bases_de_datos_distribuidas.md
-└── tests/                      # pruebas automatizadas (pendiente)
+│   ├── bases_de_datos_distribuidas.md
+│   ├── diagramas/
+│   └── referencias/            # material original de los equipos
+└── tests/                      # pruebas automatizadas (Equipo 5)
 ```
 
 ---
