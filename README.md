@@ -169,8 +169,22 @@ docker compose exec -T nodo1 psql -U "$PG_USER" -d "$PG_DB"
 | `scripts/fdw_importar.sh` | Importa `ventas`, `detalle_venta`, `almacenes` e `inventario` de los otros nodos. | Después de `fdw_servidores.sh`. |
 | `scripts/test_conectividad.sh` | Prueba las 30 conexiones dirigidas entre nodos. | Tras levantar el entorno. |
 | `scripts/verificar_fragmentacion.sh` | Verifica restricciones, secuencias, filas fuera de fragmento y unicidad global. | Tras aplicar fragmentación y FDW. |
+| `scripts/datos/generar_datos.py` | Genera y carga 50.000 ventas, clientes, almacenes e inventario. | Tras aplicar la fragmentación; `--reset` para recargar. |
 
-Todos los scripts son **idempotentes**: se pueden volver a ejecutar sin perder datos.
+Los scripts de shell son **idempotentes**: se pueden volver a ejecutar sin perder datos.
+El cargador de datos **no** se re-ejecuta por accidente: si ya hay ventas, pide
+`--reset` explícito.
+
+### Pruebas automatizadas
+
+```bash
+pip install -r requirements.txt
+pytest tests/
+```
+
+Requieren el entorno levantado y los datos cargados. La prueba de FDW se salta
+sola si `scripts/fdw_servidores.sh` y `scripts/fdw_importar.sh` todavía no se
+ejecutaron.
 
 ---
 
@@ -261,10 +275,10 @@ bash scripts/fdw_importar.sh
 - [x] Scripts de FDW listos.
 - [ ] FDW ejecutado en el entorno.
 - [ ] Conexiones de DataGrip configuradas por cada integrante.
-- [ ] Carga de 50.000 ventas (Equipo 5).
+- [ ] Carga de 50.000 ventas (Equipo 5): script listo, pendiente de ejecutarlo.
 - [ ] Fragmentación vertical y replicación (Equipo 3).
 - [ ] Vistas distribuidas y 2PC (Equipo 4).
-- [ ] Pruebas automatizadas con pytest (Equipo 5).
+- [ ] Pruebas automatizadas con pytest (Equipo 5): tests listos, pendientes de ejecutar.
 
 ---
 
