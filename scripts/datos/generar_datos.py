@@ -18,6 +18,7 @@ ejecutar antes scripts/aplicar_replicacion_equipo3.sh.
 import argparse
 import os
 import random
+import time
 from datetime import datetime, timedelta
 
 import psycopg2
@@ -112,7 +113,22 @@ def cargar_nodo(nodo, productos, mapa_precios, fecha_base, reset):
             )
             es_suscriptor = cur.fetchone()[0]
 
-        if not es_suscriptor:
+        if es_suscriptor:
+            # La suscripción puede existir pero la copia inicial aún estar en curso.
+            for _ in range(30):
+                cur.execute("SELECT count(*) FROM productos_catalogo;")
+                if cur.fetchone()[0] >= len(mapa_precios):
+                    break
+                print(f"    esperando replicación de catálogo en nodo {nodo['id']}...")
+                time.sleep(1)
+            else:
+                cur.execute("SELECT count(*) FROM productos_catalogo;")
+                n = cur.fetchone()[0]
+                raise RuntimeError(
+                    f"Catálogo incompleto en nodo {nodo['id']} ({n}/{len(mapa_precios)}). "
+                    "Verifica la suscripción de replicación."
+                )
+        else:
             execute_values(
                 cur,
                 """
