@@ -7,13 +7,15 @@
   - `original/Consulta Distribuida con JOIN.sql`
   - `original/Coordinador 2PC.py`
   - `original/Equipo 4.docx` (binario)
-- **Estado:** EN ANÁLISIS
+- **Estado:** ADAPTADO (integrado y verificado)
 - **Naturaleza:** material externo, posiblemente incompleto o incorrecto.
 - **No canónico:** no se ejecuta automáticamente ni sustituye al proyecto actual.
 - **Análisis detallado:** [`ANALISIS.md`](ANALISIS.md)
 
 ## Resumen
 
-Aporta la idea de vista nacional, JOIN entre nodos y coordinador 2PC, pero usa
-nombres de nodos/base/credenciales hardcodeados y columnas que no coinciden
-(`stock` vs `stock_actual`). Ver [`ANALISIS.md`](ANALISIS.md).
+Aporta la idea de vista nacional, JOIN entre nodos y coordinador 2PC. Los
+originales tenían nombres/credenciales/columnas incompatibles; la adaptación
+integrada queda en `scripts/crear_vista_nacional.sh`,
+`scripts/consulta_distribuida.sql` y `scripts/2pc/coordinador_2pc.py`.
+Ver [`ANALISIS.md`](ANALISIS.md).

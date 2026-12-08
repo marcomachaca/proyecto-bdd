@@ -5,8 +5,9 @@ Prototipo de **Sistema de Base de Datos Distribuida (SGBDD)** para la empresa fi
 conectados mediante una red Docker común.
 
 > **Estado actual (08/12/2026):** los 6 contenedores están saludables, la fragmentación
-> horizontal está aplicada y verificada, el FDW está configurado e importado, y las tablas
-> contienen los 50.000 registros del Equipo 5. `pytest tests/` pasa en verde.
+> horizontal/vertical está aplicada y verificada, el FDW y la replicación lógica
+> de catálogo están configurados, y las tablas contienen los 50.000 registros del
+> Equipo 5. `pytest tests/` pasa en verde.
 
 ---
 
@@ -70,14 +71,20 @@ conectados mediante una red Docker común.
    bash scripts/aplicar_fragmentacion.sh
    ```
 
-5. Configurar las conexiones entre nodos con `postgres_fdw`:
+5. Aplicar fragmentación vertical y replicación lógica (Equipo 3):
+
+   ```bash
+   bash scripts/aplicar_replicacion_equipo3.sh
+   ```
+
+6. Configurar las conexiones entre nodos con `postgres_fdw`:
 
    ```bash
    bash scripts/fdw_servidores.sh
    bash scripts/fdw_importar.sh
    ```
 
-6. Verificar el entorno:
+7. Verificar el entorno:
 
    ```bash
    bash scripts/test_conectividad.sh
@@ -169,6 +176,10 @@ docker compose exec -T nodo1 psql -U "$PG_USER" -d "$PG_DB"
 | `scripts/aplicar_fragmentacion.sh` | Aplica el esquema base y el fragmento horizontal de cada nodo. | Después de levantar los contenedores o al recrear volúmenes. |
 | `scripts/fdw_servidores.sh` | Crea 5 servidores FDW, credenciales y esquemas `remoto_nX` en cada nodo. | Después de aplicar la fragmentación. |
 | `scripts/fdw_importar.sh` | Importa `ventas`, `detalle_venta`, `almacenes` e `inventario` de los otros nodos. | Después de `fdw_servidores.sh`. |
+| `scripts/aplicar_replicacion_equipo3.sh` | Fragmentación vertical (`clientes_financiero` solo en nodo1) y replicación lógica de `productos_catalogo` (PUBLICATION/SUBSCRIPTION). | Después de `aplicar_fragmentacion.sh` (y antes de cargar datos si se usa replicación). |
+| `scripts/crear_vista_nacional.sh` | Crea la vista `ventas_nacionales` (UNION ALL de los 6 fragmentos) en Nodo 1. | Después de `fdw_importar.sh`. |
+| `scripts/consulta_distribuida.sql` | Consulta JOIN distribuida de ejemplo (ejecutar en Nodo 1). | Después de `fdw_importar.sh`. |
+| `scripts/2pc/coordinador_2pc.py` | Coordinador 2PC para transferir stock entre nodos. | Con el entorno levantado y esquema aplicado. |
 | `scripts/test_conectividad.sh` | Prueba las 30 conexiones dirigidas entre nodos. | Tras levantar el entorno. |
 | `scripts/verificar_fragmentacion.sh` | Verifica restricciones, secuencias, filas fuera de fragmento y unicidad global. | Tras aplicar fragmentación y FDW. |
 | `scripts/datos/generar_datos.py` | Genera y carga 50.000 ventas, clientes, almacenes e inventario. | Tras aplicar la fragmentación; `--reset` para recargar. |
@@ -215,8 +226,8 @@ definitivo. Si cambian nombres o tipos, hay que ajustar juntos
 ### Otros elementos del modelo
 
 - `clientes_datos_generales`: fragmentación horizontal por departamento.
-- `clientes_financiero`: debe residir solo en el Nodo 1 (Equipo 3).
-- `productos_catalogo`: replicada en los 6 nodos (Equipo 3).
+- `clientes_financiero`: reside **solo** en el Nodo 1 (fragmentación vertical, Equipo 3).
+- `productos_catalogo`: replicada desde el Nodo 1 por PUBLICATION/SUBSCRIPTION (replicación lógica, Equipo 3).
 
 ---
 
@@ -277,9 +288,10 @@ bash scripts/fdw_importar.sh
 - [x] FDW configurado e importado en el entorno (`fdw_servidores.sh` + `fdw_importar.sh`).
 - [x] Carga de 50.000 ventas, 1.500 clientes y catálogo replicado (Equipo 5).
 - [x] Pruebas automatizadas con pytest (Equipo 5): 6 tests en verde.
-- [ ] Conexiones de DataGrip configuradas por cada integrante.
-- [ ] Fragmentación vertical y replicación (Equipo 3).
-- [ ] Vistas distribuidas y 2PC (Equipo 4).
+- [x] Fase 3 verificada: vista/JOIN distribuido, 2PC, caída/recuperación de nodo y replicación de catálogo.
+- [ ] Conexiones de DataGrip configuradas por cada integrante y capturas de evidencia (Fase 3).
+- [x] Fragmentación vertical y replicación lógica (Equipo 3) — integradas y verificadas.
+- [x] Vistas distribuidas y 2PC (Equipo 4) — integrados y verificados sobre FDW.
 
 ---
 
@@ -287,6 +299,16 @@ bash scripts/fdw_importar.sh
 
 Proyecto de la asignatura **Bases de Datos Distribuidas (2/2026)**.
 
-- **Integrantes:** _(completar)_
-- **Docente:** _(completar)_
-- **Universidad:** _(completar)_
+- **Integrantes:**
+  - Ingrid Pamela Bustos Huanca
+  - Malu Eunice Cordero Piza
+  - Marco Antonio Machaca Guarachi
+  - Aldana Cuaquira Belén
+  - Luis Diego Ramirez Heredia
+  - Elving Cristhian Candia Mamani
+  - Cristhian Añez Baldera
+  - Melissa Aruquipa Fernandez
+  - Nieves Vasquez Conde
+  - Eyid Helguero Ortiz
+- **Docente:** Ing. Jorge Ramírez
+- **Universidad:** Universidad Autónoma Gabriel René Moreno

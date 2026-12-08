@@ -20,7 +20,7 @@ estructura canónica del repositorio.
 | Docker Compose: configurar servidores y redes | `docker-compose.yml` (red `red_bdd`, volúmenes por nodo, `wal_level=logical`, `max_prepared_transactions=20`) |
 | PostgreSQL: implementar fragmentos de ventas | `fragmentacion/nodo1..6.sql` + `init/02_tablas_base.sql` |
 | postgres_fdw: conectar nodos PostgreSQL | `scripts/fdw_servidores.sh`, `scripts/fdw_importar.sh`, `scripts/test_conectividad.sh` |
-| DataGrip: verificar la distribución de registros | pendiente (reemplazo automatizado: `scripts/verificar_fragmentacion.sh`) |
+| DataGrip: verificar la distribución de registros | `scripts/verificar_fragmentacion.sh` (automatizado) + conexiones DataGrip por integrante (ver `README.md`) |
 
 ## Decisiones de diseño que conviene documentar en el informe
 
@@ -32,10 +32,10 @@ estructura canónica del repositorio.
   nunca `IDENTITY` local.
 - No hay FKs entre tablas de nodos distintos.
 
-## Pendientes
+## Estado y notas
 
-- No existe `.env` en la copia local: sin `cp .env.example .env` no arranca nada.
-- FDW escrito pero **no ejecutado** en el entorno.
-- Conexiones de DataGrip sin configurar por integrante.
+- Infraestructura/fragmentación/FDW implementados y verificados en entorno (`test_conectividad` 0 fallos, `verificar_fragmentacion.sh` OK).
+- Requiere `.env` local (`cp .env.example .env`); `.env` no se versiona.
+- Las conexiones de DataGrip son tarea por integrante (ver tabla en `README.md`).
 - `scripts/verificar_fragmentacion.sh` usa `declare -A` (bash ≥ 4): en macOS con el
   bash 3.2 de fábrica falla. Requiere bash de Homebrew o reescribir los mapas.

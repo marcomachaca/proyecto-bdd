@@ -1,11 +1,24 @@
 # Pruebas automatizadas
 
 - **Dueño:** Equipo 5.
-- **Herramienta:** pytest.
-- **Contenido esperado:** integración de fragmentación, FDW, vistas distribuidas,
-  consistencia de réplicas y caída de nodos.
-- **Estado:** vacío, pendiente de implementación.
+- **Herramienta:** pytest (`tests/test_bdd.py`, fixture en `tests/conftest.py`).
+- **Estado:** implementado y verificado (6 tests).
 
-Los tests deben correr contra el entorno Docker levantado y no modificar datos
-reales sin limpieza. Ver `docs/instrucciones-proyecto.md` (Fase 3) y
-`docs/referencias/equipo4/ANALISIS.md`.
+## Cobertura actual
+
+- Total nacional de 50.000 ventas distribuidas.
+- Consistencia `detalle_venta` vs `ventas`.
+- Rechazo de inserción fuera de fragmento (CHECK por departamento).
+- Fragmentación vertical: `clientes_financiero` existe solo en Nodo 1.
+- Integridad financiera: un registro financiero por cada cliente.
+- Consulta remota FDW desde La Paz hacia Santa Cruz (se omite si FDW no está configurado).
+
+## Ejecución
+
+```bash
+pip install -r requirements.txt
+pytest tests/
+```
+
+Requieren el entorno Docker levantado, esquema/FDW aplicados y datos cargados.
+Los tests no modifican datos (la prueba de CHECK hace rollback).

@@ -1,8 +1,9 @@
 """Genera y carga datos de prueba para BoliviaDistribución.
 
-Crea 100 productos replicados en los 6 nodos, 250 clientes por nodo,
-almacenes e inventario locales y 50.000 ventas distribuidas por
-departamento (12.000 + 14.000 + 10.000 + 6.000 + 4.000 + 4.000).
+Crea 100 productos de catálogo (publicados desde el Nodo 1 y replicados por
+suscripción lógica a los demás nodos), 250 clientes por nodo, almacenes e
+inventario locales y 50.000 ventas distribuidas por departamento
+(12.000 + 14.000 + 10.000 + 6.000 + 4.000 + 4.000).
 El fragmento financiero de clientes queda centralizado en el Nodo 1.
 
 Uso:
@@ -10,7 +11,8 @@ Uso:
     python scripts/datos/generar_datos.py --reset   # borra y recarga
 
 Requiere el entorno Docker levantado y el esquema aplicado
-(scripts/aplicar_fragmentacion.sh).
+(scripts/aplicar_fragmentacion.sh). Para replicación lógica del catálogo,
+ejecutar antes scripts/aplicar_replicacion_equipo3.sh.
 """
 
 import argparse
@@ -62,12 +64,14 @@ def conectar(nodo):
     )
 
 
-def truncar_local(cur):
+def truncar_local(cur, nodo_id):
     """Borra los datos del fragmento local para recargar desde cero."""
+    # clientes_financiero existe solo en Nodo 1 (fragmentación vertical, Equipo 3).
+    financiero = ", clientes_financiero" if nodo_id == 1 else ""
     cur.execute(
-        """
+        f"""
         TRUNCATE detalle_venta, ventas, inventario, almacenes,
-                 clientes_datos_generales, clientes_financiero CASCADE;
+                 clientes_datos_generales{financiero} CASCADE;
         """
     )
 
@@ -91,24 +95,39 @@ def cargar_nodo(nodo, productos, mapa_precios, fecha_base, reset):
 
         if reset:
             print(f"--- Limpiando Nodo {nodo['id']} ---")
-            truncar_local(cur)
+            truncar_local(cur, nodo["id"])
 
-        # 1. Catálogo replicado en cada nodo.
-        execute_values(
-            cur,
-            """
-            INSERT INTO productos_catalogo
-                (id_producto, codigo_barras, nombre, descripcion, precio_unitario, categoria)
-            VALUES %s
-            ON CONFLICT (id_producto) DO UPDATE SET
-                codigo_barras   = EXCLUDED.codigo_barras,
-                nombre          = EXCLUDED.nombre,
-                descripcion     = EXCLUDED.descripcion,
-                precio_unitario = EXCLUDED.precio_unitario,
-                categoria       = EXCLUDED.categoria;
-            """,
-            productos,
-        )
+        # 1. Catálogo: se publica desde Nodo 1. Si hay replicación lógica activa
+        # (suscripción), los nodos 2-6 reciben los datos desde Nodo 1.
+        es_suscriptor = False
+        if nodo["id"] != 1:
+            cur.execute(
+                """
+                SELECT EXISTS (
+                    SELECT 1 FROM pg_subscription
+                    WHERE subname = %s
+                );
+                """,
+                (f"sub_productos_n{nodo['id']}",),
+            )
+            es_suscriptor = cur.fetchone()[0]
+
+        if not es_suscriptor:
+            execute_values(
+                cur,
+                """
+                INSERT INTO productos_catalogo
+                    (id_producto, codigo_barras, nombre, descripcion, precio_unitario, categoria)
+                VALUES %s
+                ON CONFLICT (id_producto) DO UPDATE SET
+                    codigo_barras   = EXCLUDED.codigo_barras,
+                    nombre          = EXCLUDED.nombre,
+                    descripcion     = EXCLUDED.descripcion,
+                    precio_unitario = EXCLUDED.precio_unitario,
+                    categoria       = EXCLUDED.categoria;
+                """,
+                productos,
+            )
 
         # 2. Almacenes e inventario locales.
         almacenes = [

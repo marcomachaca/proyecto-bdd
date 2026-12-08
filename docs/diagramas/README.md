@@ -1,7 +1,8 @@
 # Diagramas
 
 - **Dueño:** Equipo 1.
-- **Contenido esperado:** diagramas ER globales y esquemas fragmentados de la
-  Fase 1.
+- **Contenido esperado:** diagramas ER globales y esquemas fragmentados (Fase 1).
 - **Formato:** imágenes o `.zip` (los `.zip` están permitidos por `.gitignore`).
-- **Estado:** vacío, pendiente de la entrega del Equipo 1.
+- **Estado:** no se recibió entregable de diagrama en el repositorio (la carpeta
+  solo conserva este README). El DDL canónico vigente está en `init/` y
+  `fragmentacion/`; ver `docs/referencias/equipo1/ANALISIS.md`.

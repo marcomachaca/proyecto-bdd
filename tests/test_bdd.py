@@ -49,7 +49,7 @@ def test_fragmentacion_horizontal_rechaza_depto_ajeno(conectar):
 
 
 def test_fragmentacion_vertical_clientes_financiero(conectar):
-    """El fragmento financiero vive solo en el Nodo 1."""
+    """El fragmento financiero vive solo en el Nodo 1 (La Paz)."""
     conn_lp = conectar(5441)
     with conn_lp.cursor() as cur:
         cur.execute("SELECT count(*) FROM clientes_financiero;")
@@ -59,10 +59,12 @@ def test_fragmentacion_vertical_clientes_financiero(conectar):
     for puerto in [5442, 5443, 5444, 5445, 5446]:
         conn = conectar(puerto)
         with conn.cursor() as cur:
-            cur.execute("SELECT count(*) FROM clientes_financiero;")
-            count_otro = cur.fetchone()[0]
-        assert count_otro == 0, (
-            f"Nodo puerto {puerto} no debería tener datos financieros"
+            cur.execute(
+                "SELECT to_regclass('public.clientes_financiero') IS NOT NULL;"
+            )
+            existe = cur.fetchone()[0]
+        assert not existe, (
+            f"Nodo puerto {puerto} no debe tener la tabla clientes_financiero"
         )
 
 

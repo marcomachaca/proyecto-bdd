@@ -19,7 +19,7 @@ Mapa de la documentación: qué manda, qué es insumo y dónde va cada cosa.
 | `distribucion-trabajo-equipos.txt` | Herramientas y responsabilidades por equipo. |
 | `bases_de_datos_distribuidas.md` | Síntesis de la presentación de la materia. |
 | `referencias/` | Entregas originales de los equipos y su análisis. |
-| `diagramas/` | Diagramas ER globales y esquemas fragmentados (Equipo 1). |
+| `diagramas/` | Diagramas ER globales y esquemas fragmentados (Equipo 1, pendiente de entrega). |
 
 ## Dónde va cada cosa
 
@@ -28,6 +28,15 @@ Mapa de la documentación: qué manda, qué es insumo y dónde va cada cosa.
 - Análisis de ese material → `referencias/equipoN/ANALISIS.md`.
 - Decisión de integración → `referencias/MATRIZ-INTEGRACION.md`.
 - Código que se ejecuta → `../init/`, `../fragmentacion/`, `../scripts/`, `../tests/`.
+
+## Estado de documentación (resumen)
+
+- E1: descartado como reemplazo (análisis registrado); DDL canónico = Equipo 2.
+- E2: infraestructura/fragmentación/FDW integrados y verificados.
+- E3: fragmentación vertical + replicación lógica integradas y verificadas.
+- E4: vista nacional, consulta distribuida y 2PC integrados y verificados.
+- E5: carga 50.000 ventas y `pytest` integrados/verificados.
+- Pendiente externo: entregable de diagramas (Equipo 1) y capturas DataGrip/informe.
 
 ## Reglas
 

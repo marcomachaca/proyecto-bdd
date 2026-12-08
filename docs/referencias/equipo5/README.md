@@ -5,10 +5,10 @@
 - **Archivos:**
   - `original/generar_datos.py` (167 líneas)
   - `original/test_bdd.py` (78 líneas)
-- **Estado:** ADAPTADO (ya integrado en el proyecto canónico)
-- **Naturaleza:** material externo, posiblemente incompleto o incorrecto.
-- **No canónico:** no se ejecuta automáticamente ni sustituye al proyecto actual.
-- **Análisis detallado:** pendiente de `ANALISIS.md`.
+- **Estado:** ADAPTADO (integrado en el proyecto canónico y verificado)
+- **Naturaleza:** material externo (conservado como evidencia).
+- **No canónico:** `original/` no se ejecuta ni sustituye al código canónico.
+- **Análisis detallado:** no se generó `ANALISIS.md` (integración directa documentada aquí y en la matriz).
 
 ## Procedencia de esta copia
 
@@ -28,12 +28,12 @@ adaptación al esquema nacional y **es la versión canónica**:
 
 Se conserva la versión recibida como evidencia del insumo, no como código a ejecutar.
 
-## Observaciones
+## Observaciones y cambios de adaptación
 
-- El aporte real del equipo es la generación de 50 000 ventas y la suite de pruebas
-  con `pytest` (dependencias en `requirements.txt`: `psycopg2-binary`, `Faker`,
-  `python-dotenv`, `pytest`).
-- La adaptación a la estructura canónica la hizo el propio equipo de trabajo; por
-  eso este directorio pasa directo a `ADAPTADO` sin `ANALISIS.md`.
-- Falta documentar en `MATRIZ-INTEGRACION.md` qué se cambió exactamente respecto de
-  lo recibido (IDs globales con `INCREMENT 6`, nombres de columnas, conexión por nodo).
+- Aporte real: generación de 50.000 ventas y suite `pytest` (deps en `requirements.txt`).
+- Cambios respecto del original (resumen, ver commits `f3946b0`→`14badf4` y ajuste Equipo 3):
+  - conexión por nodo/puerto usando `.env` (sin credenciales hardcodeadas) y `conftest.py`;
+  - nombres/columnas alineados al esquema canónico (`fecha_hora`, `total_bs`, `stock_actual`, etc.) e IDs globales por secuencias `INCREMENT 6`;
+  - carga de 50.000 ventas + clientes/almacenes/inventario por fragmento; financiero centralizado en Nodo 1;
+  - ajuste posterior (Equipo 3): catálogo se inserta en Nodo 1 y se replica por suscripción lógica; `clientes_financiero` solo en Nodo 1.
+- Verificado: `pytest tests/` → 6 passed, `verificar_fragmentacion.sh` OK.
