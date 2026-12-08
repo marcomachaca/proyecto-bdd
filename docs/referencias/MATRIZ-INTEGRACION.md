@@ -2,7 +2,8 @@
 
 | Equipo | Archivo | Tema | Estado | Destino canónico | Notas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `equipo1/original/BoliviaDistribucion_Equipo1_PostgreSQL.sql` | DDL / modelo lógico | EN ANÁLISIS | `init/02_tablas_base.sql` | IDs con identity locales, nombre de base y FK de `clientes_financiero` a revisar. |
+| 1 | `equipo1/original/BoliviaDistribucion_Equipo1_PostgreSQL.sql` | DDL / modelo lógico | DESCARTADO | — (referencia) | Analizado: renombra columnas de la consigna, usa `IDENTITY` y `UNIQUE` globales y FK entre fragmentos. No reemplaza al esquema canónico; ver `equipo1/ANALISIS.md`. |
+| 1 | `equipo1/original/database.docx` | Documento (binario) | DESCARTADO | — | Esquema MySQL genérico de otro sistema (`sistema_ventas`); no aporta al modelo distribuido. |
 | 2 | — (línea base canónica) | Infraestructura, fragmentación horizontal y FDW | ADAPTADO | `docker-compose.yml`, `init/`, `fragmentacion/`, `scripts/` | Aporte del propio equipo: no hay insumo externo en `original/`. FDW configurado, importado y verificado en el entorno. |
 | 3 | `equipo3/original/equipo3_fragmentacion_vertical_replicacion (2).sh` | Fragmentación vertical de `clientes_financiero` + replicación lógica de `productos_catalogo` | SIN REVISAR | `fragmentacion/` / `scripts/` | Idea aprovechable; choca con la carga de catálogo del Equipo 5 y depende de `wal_level=logical` y slots de replicación. |
 | 4 | `equipo4/original/Vista Nacional.sql` | Vista distribuida nacional | EN ANÁLISIS | `fragmentacion/` / `scripts/fdw_importar.sh` | Rehacer sobre esquemas `remoto_nX`; credenciales hardcodeadas. |
