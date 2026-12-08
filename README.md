@@ -33,7 +33,7 @@ conectados mediante una red Docker común.
 
 ## Requisitos
 
-- Docker Desktop o Docker Engine con **Compose v2** (`docker compose`, no `docker-compose`).
+- Docker Desktop o Docker Engine con **Compose v2.17+** (`docker compose`, no `docker-compose`; `--wait` lo requiere).
 - **Bash** (Linux/macOS; en Windows usar WSL o Git Bash).
 - Puertos **5441–5446** libres.
 - Opcional: **DataGrip** para verificación visual.
@@ -61,6 +61,9 @@ conectados mediante una red Docker común.
    ```
 
    Las tres variables (`PG_USER`, `PG_PASSWORD`, `PG_DB`) se aplican a los 6 nodos.
+
+   > Usá una contraseña simple (letras, números, guiones bajos). `.env` se carga
+   > con `source .env`, así que `$`, backticks, espacios o `;` rompen la lectura.
 
 3. Levantar los contenedores y esperar a que estén saludables:
 
@@ -108,8 +111,12 @@ conectados mediante una red Docker común.
 | `docker compose ps` | 6 contenedores en `Up (healthy)` |
 | `bash scripts/test_conectividad.sh` | 30 líneas `OK` y `Conexiones fallidas: 0` |
 | `bash scripts/verificar_fragmentacion.sh` | `RESULTADO: OK` |
+| `bash scripts/verificar_valores_guia.sh` | `RESULTADO: OK` (conteos e ids documentados) |
 | `docker compose exec -T nodo1 psql -U "$PG_USER" -d "$PG_DB" -c "SELECT count(*) FROM remoto_n2.ventas;"` | `14000` (conexión FDW y datos de Santa Cruz) |
-| `pytest tests/` | `6 passed` |
+| `pytest tests/` | `9 passed` |
+
+> Los comandos `psql` escritos a mano necesitan `.env` cargado en la terminal
+> (`set -a; source .env; set +a`). Los scripts `.sh` lo cargan solos.
 
 > Con los datos cargados, `verificar_fragmentacion.sh` debe terminar en `RESULTADO: OK`
 > con `0 aviso(s)`. Los avisos `tabla vacía (pendiente la carga de datos del Equipo 5)`

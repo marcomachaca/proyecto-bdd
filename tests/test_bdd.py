@@ -88,6 +88,38 @@ def test_clientes_financiero_cubre_todos_los_clientes(conectar):
     )
 
 
+def test_ids_nacionales_arrancan_en_el_numero_del_nodo(conectar):
+    """Cada nodo arranca sus ids en su número y avanza de 6 en 6.
+
+    Es el contrato de ``fragmentacion/nodoX.sql`` y el que asumen las guías:
+    almacén 2 en Santa Cruz, almacén 6 en Beni, y ningún id repetido entre
+    nodos. Si falla, recargar con: python scripts/datos/generar_datos.py --reset
+    """
+    tablas = {
+        "almacenes": "id_almacen",
+        "ventas": "id_venta",
+        "clientes_datos_generales": "id_cliente",
+    }
+    for indice, puerto in enumerate(PUERTOS, start=1):
+        conn = conectar(puerto)
+        with conn.cursor() as cur:
+            for tabla, columna in tablas.items():
+                cur.execute(
+                    f"SELECT min({columna}), bool_and({columna} %% 6 = %s) "
+                    f"FROM {tabla};",
+                    (indice % 6,),
+                )
+                minimo, congruente = cur.fetchone()
+                assert minimo == indice, (
+                    f"Nodo {indice}: min({columna}) de {tabla} es {minimo}, "
+                    f"se esperaba {indice}"
+                )
+                assert congruente, (
+                    f"Nodo {indice}: {tabla} tiene {columna} fuera de la "
+                    f"congruencia mod 6 = {indice % 6} (colisión nacional)"
+                )
+
+
 def test_consulta_remota_fdw_desde_lapaz(conectar):
     """La Paz puede leer las 14.000 ventas de Santa Cruz vía FDW."""
     conn = conectar(5441)

@@ -17,6 +17,8 @@ La guía de pruebas (punto por punto de la consigna) está en [`guia-pruebas-con
 - Puertos **5441 a 5446** libres en tu máquina.
 - Conexión a internet (para descargar imágenes y dependencias).
 - Espacio en disco: ~3 GB libres.
+- **Docker Compose v2.17 o superior** (los comandos usan `docker compose up --wait`).
+  Verificalo con `docker compose version`.
 
 ---
 
@@ -160,11 +162,15 @@ nano .env
 Contenido esperado (ejemplo):
 ```env
 PG_USER=postgres
-PG_PASSWORD=una_contraseña_segura
+PG_PASSWORD=clave_segura_2026
 PG_DB=bdd_logistica
 ```
 
 > **Importante:** `.env` NO se sube a Git (contiene contraseñas). Solo se versiona `.env.example`.
+>
+> **Elegí una contraseña simple:** solo letras, números y guiones bajos. El archivo
+> se carga con `source .env`, así que un `$`, un backtick, un espacio o un `;`
+> rompe su lectura. Además la contraseña se publica en los `USER MAPPING` del FDW.
 
 ## 4) Levantar los 6 nodos PostgreSQL
 
@@ -219,22 +225,46 @@ Si ya habías cargado datos y quieres recargar desde cero:
 python scripts/datos/generar_datos.py --reset
 ```
 
+`--reset` borra los fragmentos locales y **reinicia las secuencias**, así que los
+ids vuelven a arrancar en el número de cada nodo (almacén 2 en Santa Cruz,
+almacén 6 en Beni), igual que en una primera carga. Es el comando que devuelve el
+entorno al estado que asumen las guías.
+
+> **El entorno virtual es por terminal.** Cada vez que abras una terminal nueva,
+> activalo antes de cualquier comando `python` o `pytest`:
+> ```bash
+> source .venv/bin/activate
+> ```
+> Lo reconocés porque el prompt empieza con `(.venv)`. Sin él aparece
+> `ModuleNotFoundError: No module named 'psycopg2'`.
+
 ## 7) Verificar que todo funciona
 
 ```bash
 bash scripts/test_conectividad.sh
 bash scripts/verificar_fragmentacion.sh
+bash scripts/verificar_valores_guia.sh
 ```
 
 Resultado esperado:
 - `test_conectividad.sh`: 30 líneas `OK` y `Conexiones fallidas: 0`.
 - `verificar_fragmentacion.sh`: `RESULTADO: OK (0 aviso(s))`.
+- `verificar_valores_guia.sh`: `RESULTADO: OK` — confirma que los conteos, el
+  catálogo y los ids de almacén son los que citan las guías.
+
+> **Variables de entorno para comandos manuales.** Los scripts `.sh` cargan
+> `.env` por su cuenta, pero tus comandos escritos a mano **no**. Antes de
+> cualquier `psql` manual, cargá las variables una vez por terminal:
+> ```bash
+> set -a; source .env; set +a
+> ```
 
 Prueba rápida de FDW y datos:
 ```bash
 docker compose exec -T nodo1 psql -U "$PG_USER" -d "$PG_DB" -c "SELECT count(*) FROM remoto_n2.ventas;"
 ```
-Debe devolver `14000`.
+Debe devolver `14000`. Si en cambio aparece `FATAL: role "root" does not exist`,
+faltó el `set -a; source .env; set +a` anterior.
 
 ## 8) (Opcional) Ejecutar tests automatizados
 
@@ -242,7 +272,7 @@ Con el entorno virtual activo:
 ```bash
 pytest tests/
 ```
-Resultado esperado: `6 passed`.
+Resultado esperado: `9 passed`.
 
 ---
 
@@ -253,13 +283,17 @@ Resultado esperado: `6 passed`.
 | `docker: command not found` (Windows) | Abre Docker Desktop y usa la terminal **Ubuntu (WSL)**, no PowerShell. |
 | `permission denied` al hablar con Docker (Linux) | Ejecuta `sudo usermod -aG docker $USER` y luego `newgrp docker` (o reinicia sesión). |
 | `port is already allocated` | Otro proceso usa 5441–5446. Ciérralo o cambia el puerto en `docker-compose.yml`. |
+| `unknown flag: --wait` | Compose es anterior a v2.17. Actualizá Docker Compose (`docker compose version`). |
 | Un contenedor no queda `healthy` | `docker compose logs nodoX` para ver el error. |
 | `bash: scripts/...: Permission denied` | Ejecuta con `bash scripts/nombre.sh` (no hace falta `chmod`). |
 | `FALLO restricciones de fragmento` | Ejecuta `bash scripts/aplicar_fragmentacion.sh`. |
 | `relation "remoto_nX.ventas" does not exist` | Ejecuta `bash scripts/fdw_servidores.sh` y luego `bash scripts/fdw_importar.sh`. |
+| `ventas_nacionales` desapareció tras re-ejecutar `fdw_servidores.sh` | Ese script recrea los servidores con `DROP ... CASCADE`, que arrastra la vista. Volvé a correr `bash scripts/fdw_importar.sh` y `bash scripts/crear_vista_nacional.sh`. |
 | `python: command not found` | Usa `python3` (Linux/macOS/WSL). |
+| `psql: FATAL: role "root" does not exist` | No cargaste `.env` en la terminal. Ejecutá `set -a; source .env; set +a` y repetí el comando. |
+| `ModuleNotFoundError: No module named 'psycopg2'` | El entorno virtual no está activo. Ejecutá `source .venv/bin/activate`. |
 | Error de autenticación tras cambiar `.env` | La contraseña se fijó al crear el volumen. Recrea: `docker compose down -v` y repite desde el paso 4. |
-| `verificar_fragmentacion.sh` falla en macOS con error de `declare -A` | Tienes bash 3.2. Instala bash con `brew install bash` y ejecútalo como `bash scripts/verificar_fragmentacion.sh`. |
+| Los scripts de verificación fallan en macOS con error de `declare -A` | Tienes bash 3.2. Instala bash con `brew install bash` y ejecutalos con ese bash (`bash scripts/verificar_fragmentacion.sh`, `bash scripts/verificar_valores_guia.sh`). |
 
 ## Reinicio total (borra los datos)
 
@@ -272,7 +306,12 @@ bash scripts/fdw_servidores.sh
 bash scripts/fdw_importar.sh
 bash scripts/crear_vista_nacional.sh
 # volver a cargar datos (paso 6)
+bash scripts/verificar_valores_guia.sh
 ```
+
+> Para volver al estado documentado **sin** borrar los volúmenes alcanza con
+> `python scripts/datos/generar_datos.py --reset`: reinicia las secuencias y
+> deja los ids otra vez en su lugar.
 
 ## Siguiente paso
 

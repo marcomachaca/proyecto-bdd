@@ -20,6 +20,12 @@ Atajo para consultar un nodo:
 psql_nodo() { docker compose exec -T "$1" psql -U "$PG_USER" -d "$PG_DB" -c "$2"; }
 ```
 
+Para los comandos `python` (coordinador 2PC y `pytest`) hace falta además el
+entorno virtual. Se activa una vez por terminal:
+```bash
+source .venv/bin/activate   # el prompt debe mostrar (.venv)
+```
+
 ---
 
 ## Prueba 0 — Infraestructura (6 nodos saludables)
@@ -63,9 +69,12 @@ bash scripts/verificar_fragmentacion.sh
 
 Probar que el CHECK rechaza una venta de otro departamento (ej. insertar SC en Nodo 1):
 ```bash
-psql_nodo nodo1 "INSERT INTO ventas (fecha_hora,departamento_id,id_cliente,total_bs) VALUES (now(),'SC',1,10);"
+psql_nodo nodo1 "INSERT INTO ventas (fecha_hora,departamento_id,id_cliente,total_bs) SELECT now(),'SC',min(id_cliente),10 FROM clientes_datos_generales;"
 ```
 **Esperado:** ERROR de `check constraint` (la fila es rechazada). Esto confirma la autonomía/aislamiento del fragmento.
+
+> Se toma `min(id_cliente)` del propio nodo en lugar de un id fijo: así el ejemplo
+> no depende de que exista un cliente con número concreto.
 
 `detalle_venta` hereda el fragmento por FK (no hay huérfanos cruzados): lo valida `verificar_fragmentacion.sh` (“detalle_venta acotado a ventas locales”).
 
@@ -162,11 +171,19 @@ psql_nodo nodo1 "SELECT v.id_venta, v.departamento_id, dv.id_producto, dv.cantid
 
 **Consigna:** transferir inventario entre dos nodos con 2PC; si falla, rollback.
 
-Ver stock antes (ej. producto 1, almacén 2 en SC y almacén 6 en BE/PA):
+> Para esta prueba necesitás el **entorno virtual activo**
+> (`source .venv/bin/activate`). Sin él, `python` falla con
+> `ModuleNotFoundError: No module named 'psycopg2'`.
+
+Ver stock antes (producto 1, almacén 2 en SC y almacén 6 en BE):
 ```bash
-psql_nodo nodo2 "SELECT stock_actual FROM inventario WHERE id_almacen=2 AND id_producto=1;"
-psql_nodo nodo6 "SELECT stock_actual FROM inventario WHERE id_almacen=6 AND id_producto=1;"
+psql_nodo nodo2 "SELECT id_almacen, stock_actual FROM inventario WHERE id_almacen=2 AND id_producto=1;"
+psql_nodo nodo6 "SELECT id_almacen, stock_actual FROM inventario WHERE id_almacen=6 AND id_producto=1;"
 ```
+**Esperado:** una fila por nodo. Si alguna consulta no devuelve filas, el entorno
+no está en el estado documentado: recargá con
+`python scripts/datos/generar_datos.py --reset` (Guía 1, paso 6), o consultá el
+id real del almacén con `psql_nodo nodo2 "SELECT id_almacen FROM almacenes ORDER BY 1;"`.
 
 Ejecutar transferencia (Nodo 2 -> Nodo 6):
 ```bash
@@ -175,7 +192,8 @@ python scripts/2pc/coordinador_2pc.py \
   --almacen-origen 2 --almacen-destino 6 \
   --producto 1 --cantidad 10
 ```
-**Esperado:** mensajes `PREPARE OK` en ambos y `COMMIT PREPARED` confirmado. Repite el SELECT de stock: origen bajó 10, destino subió 10.
+**Esperado:** `Transferencia exitosa (2PC confirmado en ambos nodos).` Repetí los
+SELECT de stock: el origen bajó 10 y el destino subió 10.
 
 Prueba de rechazo (stock insuficiente, debe hacer rollback sin mover nada):
 ```bash
@@ -184,7 +202,10 @@ python scripts/2pc/coordinador_2pc.py \
   --almacen-origen 2 --almacen-destino 6 \
   --producto 1 --cantidad 999999
 ```
-**Esperado:** el coordinador reporta error/ROLLBACK y los stocks quedan igual que antes.
+**Esperado:** el coordinador imprime `Error: origen sin stock suficiente ... Ejecutando ROLLBACK PREPARED...`,
+sale con código 1 y muestra un traceback de `RuntimeError`. **El traceback es
+esperado**: es cómo el script reporta el fallo. Los stocks deben quedar idénticos
+a antes de la prueba y no debe quedar ninguna transacción preparada.
 
 > Nota sobre la consigna “si Beni pierde conexión a mitad del traspaso, rollback en Santa Cruz”: el coordinador implementa `PREPARE/ROLLBACK PREPARED` para ambos nodos. La forma de demostrarlo en vivo es ejecutar una transferencia y cortar la red/conexión del nodo destino durante la preparación (demo guiada); el código garantiza que ante fallo no se confirma en origen.
 
@@ -246,7 +267,8 @@ psql_nodo nodo1 "UPDATE productos_catalogo SET precio_unitario = precio_unitario
 ```bash
 bash scripts/test_conectividad.sh          # 30/30 OK
 bash scripts/verificar_fragmentacion.sh     # RESULTADO: OK
-pytest tests/                               # 6 passed (con venv activo)
+bash scripts/verificar_valores_guia.sh      # RESULTADO: OK (valores de las guías)
+pytest tests/                               # 9 passed (con venv activo)
 ```
 
 ## Checklist de lo que la consigna pide vs. lo que demuestra esta guía
