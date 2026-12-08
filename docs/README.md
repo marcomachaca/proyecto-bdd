@@ -27,6 +27,7 @@ Mapa de la documentación: qué manda, qué es insumo y dónde va cada cosa.
 - Material que entrega un equipo → `referencias/equipoN/original/` (sin editar).
 - Análisis de ese material → `referencias/equipoN/ANALISIS.md`.
 - Decisión de integración → `referencias/MATRIZ-INTEGRACION.md`.
+- Matriz CRUD por nodo (Fase 1) → `matriz-crud-por-nodo.md`.
 - Código que se ejecuta → `../init/`, `../fragmentacion/`, `../scripts/`, `../tests/`.
 
 ## Estado de documentación (resumen)
