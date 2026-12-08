@@ -15,6 +15,10 @@ Mapa de la documentación: qué manda, qué es insumo y dónde va cada cosa.
 
 | Documento | Contenido |
 | :--- | :--- |
+| `guia-setup.md` | **Guía 1:** instalación desde cero (Windows/macOS/Linux) hasta dejar todo funcionando. |
+| `guia-pruebas-consigna.md` | **Guía 2:** pruebas punto por punto para demostrar la consigna. |
+| `matriz-crud-por-nodo.md` | Matriz de distribución CRUD por nodo (Fase 1). |
+| `evidencia-fase3.md` | Evidencia ejecutada de caída/recuperación y replicación. |
 | `instrucciones-proyecto.md` | Enunciado, topología, fragmentación, réplica, 2PC y rúbrica. |
 | `distribucion-trabajo-equipos.txt` | Herramientas y responsabilidades por equipo. |
 | `bases_de_datos_distribuidas.md` | Síntesis de la presentación de la materia. |
