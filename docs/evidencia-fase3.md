@@ -34,4 +34,5 @@ Conclusión: la caída de Beni no impide operar/consultar localmente ni consulta
 
 - `bash scripts/test_conectividad.sh` -> 30/30 OK, `Conexiones fallidas: 0`.
 - `bash scripts/verificar_fragmentacion.sh` -> `RESULTADO: OK (0 aviso(s))`.
-- `pytest tests/` -> `6 passed`.
+- `bash scripts/verificar_valores_guia.sh` -> `RESULTADO: OK`.
+- `pytest tests/` -> `9 passed`.

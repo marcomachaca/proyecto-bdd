@@ -10,6 +10,10 @@ Uso:
     python scripts/datos/generar_datos.py           # carga inicial
     python scripts/datos/generar_datos.py --reset   # borra y recarga
 
+--reset borra los fragmentos locales y reinicia las secuencias, así que los
+ids vuelven a arrancar en el número de cada nodo (almacén 2 en Santa Cruz,
+almacén 6 en Beni), igual que en una primera carga.
+
 Requiere el entorno Docker levantado y el esquema aplicado
 (scripts/aplicar_fragmentacion.sh). Para replicación lógica del catálogo,
 ejecutar antes scripts/aplicar_replicacion_equipo3.sh.
@@ -65,6 +69,14 @@ def conectar(nodo):
     )
 
 
+SECUENCIAS = (
+    "seq_clientes",
+    "seq_almacenes",
+    "seq_ventas",
+    "seq_detalle_venta",
+)
+
+
 def truncar_local(cur, nodo_id):
     """Borra los datos del fragmento local para recargar desde cero."""
     # clientes_financiero existe solo en Nodo 1 (fragmentación vertical, Equipo 3).
@@ -75,6 +87,19 @@ def truncar_local(cur, nodo_id):
                  clientes_datos_generales{financiero} CASCADE;
         """
     )
+    reiniciar_secuencias(cur, nodo_id)
+
+
+def reiniciar_secuencias(cur, nodo_id):
+    """Devuelve las secuencias al arranque nacional del nodo.
+
+    TRUNCATE no reinicia una secuencia que no es OWNED BY su columna, así que
+    sin este paso cada --reset desplaza los ids: el nodo 2 pasaría de almacén 2
+    a 8. Se replica el desfase de fragmentacion/nodoX.sql (INCREMENT 6,
+    arranque en el número del nodo) para conservar la unicidad nacional.
+    """
+    for secuencia in SECUENCIAS:
+        cur.execute(f"SELECT setval('{secuencia}', %s, false);", (nodo_id,))
 
 
 def generar_catalogo(n_productos=100):
