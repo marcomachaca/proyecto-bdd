@@ -49,6 +49,7 @@ ENV/
 .python-version
 
 # Cachés de herramientas
+.atl/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
