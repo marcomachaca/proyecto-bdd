@@ -4,9 +4,9 @@ Prototipo de **Sistema de Base de Datos Distribuida (SGBDD)** para la empresa fi
 *BoliviaDistribución S.A.*, con **6 nodos PostgreSQL** distribuidos por departamento y
 conectados mediante una red Docker común.
 
-> **Estado actual (26/11/2026):** los 6 contenedores están saludables y la fragmentación
-> horizontal está aplicada y verificada. Los scripts de FDW existen pero aún no se han
-> ejecutado. Las tablas están vacías: la carga de datos corresponde al Equipo 5.
+> **Estado actual (08/12/2026):** los 6 contenedores están saludables, la fragmentación
+> horizontal está aplicada y verificada, el FDW está configurado e importado, y las tablas
+> contienen los 50.000 registros del Equipo 5. `pytest tests/` pasa en verde.
 
 ---
 
@@ -97,10 +97,12 @@ conectados mediante una red Docker común.
 | `docker compose ps` | 6 contenedores en `Up (healthy)` |
 | `bash scripts/test_conectividad.sh` | 30 líneas `OK` y `Conexiones fallidas: 0` |
 | `bash scripts/verificar_fragmentacion.sh` | `RESULTADO: OK` |
-| `docker compose exec -T nodo1 psql -U "$PG_USER" -d "$PG_DB" -c "SELECT count(*) FROM remoto_n2.ventas;"` | `0` (conexión FDW funcionando) |
+| `docker compose exec -T nodo1 psql -U "$PG_USER" -d "$PG_DB" -c "SELECT count(*) FROM remoto_n2.ventas;"` | `14000` (conexión FDW y datos de Santa Cruz) |
+| `pytest tests/` | `6 passed` |
 
-> Los avisos `tabla vacía (pendiente la carga de datos del Equipo 5)` son normales
-> mientras no existan datos. **No son fallos.**
+> Con los datos cargados, `verificar_fragmentacion.sh` debe terminar en `RESULTADO: OK`
+> con `0 aviso(s)`. Los avisos `tabla vacía (pendiente la carga de datos del Equipo 5)`
+> solo aparecen antes de ejecutar `generar_datos.py` y **no son fallos**.
 
 ---
 
@@ -253,7 +255,7 @@ y los requisitos completos en [`docs/instrucciones-proyecto.md`](docs/instruccio
 | `FALLO restricciones de fragmento` | Ejecutar `bash scripts/aplicar_fragmentacion.sh` |
 | `relation "remoto_nX.ventas" does not exist` | Ejecutar `fdw_servidores.sh` y luego `fdw_importar.sh` |
 | Error de autenticación tras cambiar `.env` | La contraseña se fija al crear el volumen; recrear con `down -v` o usar `ALTER USER` |
-| Las tablas están vacías | Pendiente la carga de datos del Equipo 5 |
+| Las tablas están vacías | Ejecutar `python scripts/datos/generar_datos.py` (o `--reset` para recargar) |
 
 ### Reinicio total (borra los datos)
 
@@ -272,13 +274,12 @@ bash scripts/fdw_importar.sh
 - [x] 6 contenedores PostgreSQL, red y volúmenes.
 - [x] Esquema base y extensiones.
 - [x] Fragmentación horizontal definida, aplicada y verificable.
-- [x] Scripts de FDW listos.
-- [ ] FDW ejecutado en el entorno.
+- [x] FDW configurado e importado en el entorno (`fdw_servidores.sh` + `fdw_importar.sh`).
+- [x] Carga de 50.000 ventas, 1.500 clientes y catálogo replicado (Equipo 5).
+- [x] Pruebas automatizadas con pytest (Equipo 5): 6 tests en verde.
 - [ ] Conexiones de DataGrip configuradas por cada integrante.
-- [ ] Carga de 50.000 ventas (Equipo 5): script listo, pendiente de ejecutarlo.
 - [ ] Fragmentación vertical y replicación (Equipo 3).
 - [ ] Vistas distribuidas y 2PC (Equipo 4).
-- [ ] Pruebas automatizadas con pytest (Equipo 5): tests listos, pendientes de ejecutar.
 
 ---
 
