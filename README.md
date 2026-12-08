@@ -38,6 +38,10 @@ conectados mediante una red Docker común.
 - Puertos **5441–5446** libres.
 - Opcional: **DataGrip** para verificación visual.
 
+> **Guías detalladas (recomendado para empezar):**
+> - [`docs/guia-setup.md`](docs/guia-setup.md) — instalación desde cero en **Windows / macOS / Linux** (asume SO recién instalado).
+> - [`docs/guia-pruebas-consigna.md`](docs/guia-pruebas-consigna.md) — pruebas **punto por punto** según la consigna.
+
 ---
 
 ## Puesta en marcha desde cero
